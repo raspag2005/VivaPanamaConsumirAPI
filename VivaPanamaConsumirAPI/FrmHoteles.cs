@@ -27,6 +27,7 @@ namespace VivaPanamaConsumirAPI
 
         private void rdbAgregar_CheckedChanged(object sender, EventArgs e)
         {
+            lblResultado.Visible = false;
             if (rdbAgregar.Checked == true)
             {
                 grpAgregar.Visible = true;
@@ -49,6 +50,7 @@ namespace VivaPanamaConsumirAPI
 
         private async void btnRegistrar_Click(object sender, EventArgs e)
         {
+            lblResultado.Visible = false;
             var nuevoLugar = new Lugar
             {
                 mombre = txtNombre.Text,
@@ -74,14 +76,14 @@ namespace VivaPanamaConsumirAPI
 
             if (response.IsSuccessStatusCode)
             {
-                lblResultado.Text = "Usuario registrado con éxito";
+                lblResultado.Text = "Hotel registrado con éxito";
                 lblResultado.Visible = true;
                 lblResultado.ForeColor = Color.Green;
                 lblResultado.Left = (this.grpAgregar.Width - lblResultado.Size.Width) / 2;
             }
             else
             {
-                lblResultado.Text = "Error al registrar el usuario";
+                lblResultado.Text = "Error al registrar el hotel";
                 lblResultado.Visible = true;
                 lblResultado.ForeColor = Color.Red;
                 lblResultado.Left = (this.grpAgregar.Width - lblResultado.Size.Width) / 2;
@@ -98,6 +100,7 @@ namespace VivaPanamaConsumirAPI
 
         private void rdbEliminar_CheckedChanged(object sender, EventArgs e)
         {
+            lblResultado.Visible = false;
             if (rdbEliminar.Checked)
             {
                 grpEliminar.Visible = true;
@@ -135,14 +138,21 @@ namespace VivaPanamaConsumirAPI
             }
             else
             {
-                var response = await cliente.DeleteAsync($"Hoteles/{dgvHoteles.SelectedRows[0].Cells[0].Value}");
-
-                if (!response.IsSuccessStatusCode)
+                string nombre = dgvHoteles.SelectedRows[0].Cells[2].Value.ToString();
+                DialogResult result = MessageBox.Show($"Seguro que quiere eliminar el registro '{nombre}'?", "Seguro?", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if (result == DialogResult.Yes)
                 {
-                    MessageBox.Show("Error eliminando registro");
-                    return;
+                    var response = await cliente.DeleteAsync($"Hoteles/{dgvHoteles.SelectedRows[0].Cells[0].Value}");
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        MessageBox.Show("Error eliminando registro", "ERROR", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                    else
+                    {
+                        actualizarDGV();
+                        MessageBox.Show("Registro eliminado exitosamente!", "Éxito!", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
                 }
-                actualizarDGV();
             }
         }
     }
